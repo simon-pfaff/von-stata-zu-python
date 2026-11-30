@@ -6,7 +6,7 @@ Diese Übersicht hilft beim schnellen Umstieg von Stata auf Python (`pandas`). A
 
 | Stata | Python | Beschreibung |
 | :--- | :--- | :--- |
-| | `import numpy as np` <br> `import pandas as pd` <br> `import pyreadstat` <br> `import matplotlib.pyplot as plt` | Python Bibliotheken laden |
+| | `import numpy as np` <br> `import pandas as pd` <br> `import pyreadstat` <br> `import matplotlib.pyplot as plt` | Python-Bibliotheken laden |
 
 | Bibliothek | Zweck |
 | :--- | :--- |
@@ -55,17 +55,26 @@ Diese Übersicht hilft beim schnellen Umstieg von Stata auf Python (`pandas`). A
 | :--- | :--- | :--- |
 | `drop Einkommen` | `df = df.drop(columns="Einkommen")` <br> `del df["Einkommen"]` | Spalte löschen |
 | `drop if index == 1` | `df = df[df['index'] != 1].copy()` | Zeilen löschen, in denen die Variable `index` den Wert 1 hat |
-| `drop if _n == 2` | `df = df.drop(index=1)` | Zeile mit dem Indexlabel 1 löschen (= 2. Zeile) |
+| `drop if _n == 2` | `df = df.drop(df.index[1])` | Zweite Zeile löschen (unabhängig vom Indexlabel) |
 | `drop in 1` | `df = df.drop(df.index[0])` | Erste Zeile löschen |
+
+### Fehlende Werte
+
+| Stata | Python | Beschreibung |
+| :--- | :--- | :--- |
+| `count if missing(var1)` | `df['var1'].isna().sum()` | Zahl der Missings einer Variablen |
+| `mvdecode var1, mv(-97)` | `df['var1'] = df['var1'].replace(-97, np.nan)` | Wert als Missing definieren |
+| `mvdecode _all, mv(-97)` | `df = df.replace(-97, np.nan)` | Wert in der gesamten Tabelle als Missing definieren |
+| `drop if missing(var1)` | `df = df.dropna(subset=['var1'])` | Beobachtungen mit Missing in `var1` löschen |
 
 ### Deskriptive Statistiken
 
 | Stata | Python | Beschreibung |
 | :--- | :--- | :--- |
-| `summarize var1 var2, detail` | `df[['var1', 'var2']].describe()` | Zusammenfassende Statistiken |
+| `summarize var1 var2` | `df[['var1', 'var2']].describe()` | Zusammenfassende Statistiken |
 | `tab UMOD` | `df['UMOD'].value_counts().sort_index()` | Häufigkeitsverteilung |
 | `tabulate v7, missing` | `df['v7'].value_counts(dropna=False).sort_index()` | Häufigkeitsverteilung, absolut |
-| `tabulate v7, missing` | `df['v7'].value_counts(dropna=False, normalize=True).sort_index()` | Häufigkeitsverteilung, Prozent |
+| `tabulate v7, missing` | `df['v7'].value_counts(dropna=False, normalize=True).sort_index() * 100` | Häufigkeitsverteilung, Prozent |
 | `tab var1 var2` | `pd.crosstab(df["var1"], df["var2"])` | Kreuztabelle |
 | `summarize VB` | `df['VB'].mean()` | Mittelwert |
 
